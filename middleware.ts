@@ -8,5 +8,6 @@ export default createMiddleware({
 });
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // /f/* = formularios de clientes, fuera del sitio bilingüe
+  matcher: ["/((?!api|_next|_vercel|f/|.*\\..*).*)"],
 };
