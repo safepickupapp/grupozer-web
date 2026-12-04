@@ -19,6 +19,7 @@ export function GreenboxForm() {
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [fallback, setFallback] = useState(false);
   const [honey, setHoney] = useState("");
   const [loaded, setLoaded] = useState(false);
 
@@ -56,6 +57,20 @@ export function GreenboxForm() {
     return (ans[q.id] || []).map((v) => (v === OTRO ? "Otro" + (otros[q.id]?.trim() ? ": " + otros[q.id].trim() : "") : v));
   }
 
+  function asText(): string {
+    return [
+      "Levantamiento Green Box — Ing. Marvin Fernández",
+      "",
+      ...ALL.map((q, i) => `${i + 1}. ${q.t}\n   ${final(q).join("; ") || "—"}`),
+      "",
+      "Comentarios: " + (info.comentario || "—"),
+    ].join("\n");
+  }
+  async function copyAll() {
+    try { await navigator.clipboard.writeText(asText()); setMsg({ t: "Respuestas copiadas. Péguelas en un correo a support@zergrupo.com.", ok: true }); }
+    catch { setMsg({ t: "No se pudo copiar automáticamente en este navegador." }); }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const m = ALL.filter((q) => q.r && !(ans[q.id] || []).length).map((q) => q.id);
@@ -78,7 +93,8 @@ export function GreenboxForm() {
       try { localStorage.removeItem(KEY); } catch {}
       window.scrollTo({ top: 0 });
     } catch {
-      setMsg({ t: "No se pudo enviar. Revise su conexión e intente de nuevo; sus respuestas siguen guardadas aquí." });
+      setFallback(true);
+      setMsg({ t: "No pudimos enviarlas automáticamente. Sus respuestas siguen guardadas aquí; use una de las opciones de abajo." });
     } finally { setSending(false); }
   }
 
@@ -161,6 +177,14 @@ export function GreenboxForm() {
             <strong>¿Listo?</strong> Revise que las preguntas con <span className={s.req}>*</span> tengan respuesta.
             <div><button type="submit" className={s.btn} disabled={sending}>{sending ? "Enviando…" : "Enviar respuestas"}</button></div>
             <div role="status" aria-live="polite" className={`${s.msg} ${msg?.ok ? s.ok : s.err}`}>{msg?.t}</div>
+            {fallback && (
+              <div style={{ marginTop: 12 }}>
+                <a className={s.btn} style={{ display: "inline-block", textDecoration: "none", marginRight: 10 }}
+                  href={`mailto:support@zergrupo.com?subject=${encodeURIComponent("Levantamiento Green Box")}&body=${encodeURIComponent(asText())}`}>Enviar por correo</a>
+                <button type="button" className={s.btn} style={{ background: "#fff", color: "#136a32" }} onClick={copyAll}>Copiar respuestas</button>
+                <p className={s.hint} style={{ marginTop: 8 }}>Destino: support@zergrupo.com</p>
+              </div>
+            )}
           </div>
         </form>
       </div></main>
