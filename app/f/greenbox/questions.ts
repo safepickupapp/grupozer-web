@@ -16,14 +16,6 @@ export type Section = { t: string; d: string; q: Question[] };
 
 export const SECTIONS: Section[] = [
   {
-    t: "Situación actual",
-    d: "Lo que ya usan hoy.",
-    q: [
-      { id: "plan", t: "¿Qué plan de ADM Cloud tienen contratado?", k: "one", r: true, o: ["Billing / Start", "Basic", "Standard", "Premium", "Premium Plus (cualquier variante)", "Enterprise", "No sé"] },
-      { id: "satisf", t: "En general, ¿qué tan satisfechos están con ADM Cloud?", k: "one", r: true, o: ["Muy satisfechos", "Satisfechos", "Neutral", "Poco satisfechos", "Nada satisfechos"] },
-    ],
-  },
-  {
     t: "Leads: cómo llegan los interesados",
     d: "Desde que alguien pregunta por primera vez hasta que alguien de Green Box lo atiende.",
     q: [
@@ -48,22 +40,25 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    t: "Visita técnica y propuesta",
-    d: "Del levantamiento en sitio a la propuesta en manos del cliente.",
+    t: "Visita técnica, propuesta y cierre",
+    d: "Etapa 1 de su diagrama: del levantamiento en sitio a la aprobación del cliente.",
     q: [
       { id: "visitaquien", t: "¿Quién hace la visita técnica?", k: "one", r: true, x: true, o: ["El mismo vendedor", "Un ingeniero o técnico de Green Box", "Un subcontratista", "Depende del proyecto"] },
-      { id: "agenda", t: "¿Cómo se agendan las visitas?", h: "Marque todas las que apliquen.", k: "many", r: true, x: true, o: ["Por WhatsApp", "Calendario de Google u Outlook", "En ADM Cloud", "Pizarra o Excel", "Sin agenda compartida"] },
       { id: "levanta", t: "¿Qué se levanta en la visita?", h: "Marque todos los que apliquen.", k: "many", r: true, x: true, o: ["Fotos del techo y del área", "Vuelo con dron", "Medidas y orientación del techo", "Sombras", "Tablero y acometida eléctrica", "Ubicación del inversor y recorrido de cables", "Firma o visto bueno del cliente"] },
       { id: "tpropuesta", t: "Después de la visita, ¿cuánto tarda la propuesta?", k: "one", r: true, o: ["1 a 2 días", "3 a 5 días", "1 a 2 semanas", "Más de 2 semanas"] },
       { id: "propuesta", t: "¿Cómo se prepara y entrega la propuesta?", h: "Marque todas las que apliquen.", k: "many", r: true, x: true, o: ["Plantilla en Word o PowerPoint", "Excel", "Cotización de ADM Cloud", "Se envía en PDF por correo o WhatsApp", "Se presenta en reunión", "Se hacen varias versiones hasta cerrar"] },
+      { id: "aprueba", t: "¿Cómo aprueba formalmente el cliente?", k: "one", r: true, x: true, o: ["Firma un contrato en papel", "Firma digital", "Acepta por correo", "Acepta por WhatsApp", "Con el pago del anticipo"] },
     ],
   },
   {
-    t: "Cierre de la venta",
-    d: "Cuando el cliente dice que sí.",
+    t: "Permisos y compra de materiales",
+    d: "Etapas 2 y 3 de su diagrama: expediente ante la EDE y cotización y compra de materiales.",
     q: [
-      { id: "aprueba", t: "¿Cómo aprueba formalmente el cliente?", k: "one", r: true, x: true, o: ["Firma un contrato en papel", "Firma digital", "Acepta por correo", "Acepta por WhatsApp", "Con el pago del anticipo"] },
-      { id: "pagos", t: "¿Cómo cobran un proyecto?", k: "one", r: true, x: true, o: ["Anticipo y saldo al terminar", "Por hitos (anticipo, materiales, instalación, interconexión)", "Pago total por adelantado", "Depende del cliente"] },
+      { id: "edequien", t: "¿Quién prepara y deposita el expediente ante la EDE?", k: "one", r: true, x: true, o: ["Green Box lo hace todo", "Green Box lo prepara y el cliente lo firma y deposita", "El cliente lo gestiona con nuestra guía", "Depende del cliente"] },
+      { id: "edetiempo", t: "¿Cuánto suele tardar la aprobación de la EDE?", k: "one", r: true, o: ["Menos de 2 semanas", "2 a 4 semanas", "1 a 3 meses", "Más de 3 meses", "Varía mucho según la EDE"] },
+      { id: "edesigue", t: "¿Cómo dan seguimiento al estado del permiso?", h: "Marque todas las que apliquen.", k: "many", r: true, x: true, o: ["Llamadas o visitas a la EDE", "El cliente nos avisa", "Portal o correo de la EDE", "Lista o Excel de permisos en trámite", "No hay seguimiento formal"] },
+      { id: "compracuando", t: "¿Cuándo se compran los materiales de un proyecto?", k: "one", r: true, x: true, o: ["Al aprobar el cliente, sin esperar la EDE", "Después de la aprobación de la EDE", "Al recibir el anticipo", "Tenemos inventario propio y reponemos", "Depende del proyecto"] },
+      { id: "compracotiza", t: "¿Cómo cotizan y compran materiales (paneles, inversores, estructura, cableado, etc.)?", h: "Marque todas las que apliquen.", k: "many", r: true, x: true, o: ["Proveedores fijos, sin cotizar cada vez", "Se piden 2 o más cotizaciones por compra", "Importamos paneles o inversores directamente", "La orden de compra se hace en ADM Cloud", "Se compra por WhatsApp o correo sin orden formal"] },
     ],
   },
   {
@@ -75,6 +70,15 @@ export const SECTIONS: Section[] = [
       { id: "avance", t: "¿Cómo reportan los instaladores el avance diario?", h: "Marque todas las que apliquen.", k: "many", r: true, x: true, o: ["Fotos por WhatsApp", "Llamadas", "Visita de un supervisor", "Formulario o checklist", "No se reporta de forma regular"] },
       { id: "materiales", t: "¿Cómo controlan los materiales que salen a cada obra?", k: "one", r: true, x: true, o: ["Inventario de ADM Cloud por proyecto", "Lista en Excel", "Conduce o nota de entrega en papel", "No se controla por obra"] },
       { id: "retrasos", t: "¿Qué retrasa más las instalaciones?", h: "Marque hasta 3.", k: "many", max: 3, r: true, x: true, o: ["Llegada de materiales", "Permisos de la EDE", "Disponibilidad de cuadrillas", "Cambios pedidos por el cliente", "Clima", "Pagos pendientes del cliente"] },
+    ],
+  },
+  {
+    t: "Inspección e interconexión con la EDE",
+    d: "Etapa 5 de su diagrama: de la obra terminada al sistema en funcionamiento.",
+    q: [
+      { id: "inspcoord", t: "¿Quién coordina la inspección de la EDE?", k: "one", r: true, x: true, o: ["Green Box", "El cliente", "Ambos, según el caso"] },
+      { id: "medidor", t: "Desde que termina la obra hasta que la EDE instala el medidor bidireccional, ¿cuánto pasa?", k: "one", r: true, o: ["Menos de 2 semanas", "2 a 4 semanas", "1 a 3 meses", "Más de 3 meses"] },
+      { id: "hitos", t: "¿Cómo se entera el cliente de cada hito (permiso, compra, obra, inspección, medidor)?", k: "one", r: true, x: true, o: ["Le avisamos en cada hito", "Solo cuando él pregunta", "Solo al inicio y al final", "Reunión o informe periódico"] },
     ],
   },
   {

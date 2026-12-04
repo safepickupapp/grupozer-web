@@ -91,7 +91,7 @@ export function GreenboxForm() {
         {!sent && <>
           <h1 className={s.h1}>Levantamiento: ventas, instalaciones y clientes</h1>
           <p className={s.lead}>Queremos entender cómo Green Box consigue, atiende y entrega cada proyecto, para recomendar la mejor herramienta: aprovechar más ADM Cloud, complementarlo o construir una solución propia. Casi todo es de marcar.</p>
-          <div className={s.meta}><span>{ALL.length} preguntas · {SECTIONS.length} secciones · unos 12 minutos</span><span>Su avance se guarda en este navegador</span></div>
+          <div className={s.meta}><span>{ALL.length} preguntas · {SECTIONS.length} secciones · unos 15 minutos</span><span>Su avance se guarda en este navegador</span></div>
         </>}
       </div>
       <div className={s.fan} aria-hidden="true">{FAN.map((c) => <i key={c} style={{ background: c }} />)}</div>
