@@ -24,7 +24,7 @@ Corporate website for Grupo ZER at `zergrupo.com`. Bilingual (Spanish default + 
 | Styling | Tailwind CSS with brand tokens |
 | i18n | next-intl (localePrefix: "always") |
 | Forms | react-hook-form + zod v4 |
-| Email | @sendgrid/mail |
+| Email | Resend (API REST, dominio `send.zergrupo.com`) |
 | Icons | lucide-react |
 | Hosting | Vercel (free tier) |
 
@@ -48,8 +48,9 @@ cp .env.example .env.local
 
 | Variable | Description | Required |
 |----------|-------------|----------|
-| `TWILIO_SENDGRID_API_KEY` | SendGrid API key (starts with `SG.`) | For contact form |
-| `CONTACT_FROM_EMAIL` | Sender address (`noreply@zergrupo.com`) | For contact form |
+| `RESEND_API_KEY` | Resend API key (starts with `re_`), solo envío | For contact form and /f/* forms |
+| `EMAIL_FROM` | Remitente; default `Grupo ZER <noreply@send.zergrupo.com>` | No |
+| `FORMS_TO_EMAILS` | Destino de formularios /f/*; default `support@zergrupo.com` | No |
 | `CONTACT_TO_EMAILS` | Comma-separated recipient emails | For contact form |
 | `NEXT_PUBLIC_SITE_URL` | Site base URL (no trailing slash) | For SEO/sitemap |
 
@@ -119,7 +120,7 @@ i18n/
   config.ts                   # locales array, default locale
   request.ts                  # next-intl request config
 lib/
-  sendgrid.ts                 # email helper with HTML escaping
+  email.ts                    # Resend email helper with HTML escaping
 styles/
   globals.css                 # Tailwind directives + tokens import
   tokens.css                  # brand CSS custom properties
@@ -171,7 +172,7 @@ Flow: Client-side validation (react-hook-form + zod) → POST `/api/contact` →
 - Common: TypeScript errors, missing translation keys
 
 ### Contact form not sending
-- Verify `TWILIO_SENDGRID_API_KEY` is set in Vercel env vars
+- Verify `RESEND_API_KEY` is set in Vercel env vars (and redeploy after adding it)
 - Check SendGrid Activity Feed for delivery status
 - Ensure `zergrupo.com` domain is authenticated in SendGrid (DKIM/SPF)
 

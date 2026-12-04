@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { sendContactEmail } from "@/lib/sendgrid";
+import { sendContactEmail } from "@/lib/email";
 
 const schema = z.object({
   name: z.string().min(2).max(100),

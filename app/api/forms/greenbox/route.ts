@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { sendFormEmail } from "@/lib/sendgrid";
+import { sendFormEmail } from "@/lib/email";
 import { ALL } from "@/app/f/greenbox/questions";
 
 const schema = z.object({
