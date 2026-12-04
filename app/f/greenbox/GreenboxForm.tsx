@@ -14,7 +14,7 @@ const FAN = ["#0d0f0a", "#171c14", "#1b2318", "#223a1e", "#215022", "#136a32", "
 export function GreenboxForm() {
   const [ans, setAns] = useState<Answers>({});
   const [otros, setOtros] = useState<Record<string, string>>({});
-  const [info, setInfo] = useState<Info>({ nombre: "", cargo: "", email: "", comentario: "" });
+  const [info, setInfo] = useState<Info>({ nombre: "Marvin Fernández", cargo: "CEO – Director General", email: "", comentario: "" });
   const [miss, setMiss] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
   const [sending, setSending] = useState(false);
@@ -26,7 +26,7 @@ export function GreenboxForm() {
   useEffect(() => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (d) { setAns(d.ans || {}); setOtros(d.otros || {}); setInfo({ ...info, ...(d.info || {}) }); }
+      if (d) { setAns(d.ans || {}); setOtros(d.otros || {}); setInfo({ ...info, comentario: d.info?.comentario || "" }); }
     } catch {}
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,7 +60,6 @@ export function GreenboxForm() {
     e.preventDefault();
     const m = ALL.filter((q) => q.r && !(ans[q.id] || []).length).map((q) => q.id);
     setMiss(m);
-    if (info.nombre.trim().length < 2) { setMsg({ t: "Escriba su nombre al inicio." }); document.getElementById("nombre")?.focus(); return; }
     if (m.length) {
       setMsg({ t: `Faltan ${m.length} preguntas obligatorias (marcadas en rojo).` });
       document.getElementById("q-" + m[0])?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -90,7 +89,7 @@ export function GreenboxForm() {
         <img src="/f/greenbox/logo.png" alt="Green Box" className={s.logo} width={150} height={113} />
         {!sent && <>
           <h1 className={s.h1}>Levantamiento: ventas, instalaciones y clientes</h1>
-          <p className={s.lead}>Queremos entender cómo Green Box consigue, atiende y entrega cada proyecto, para recomendar la mejor herramienta: aprovechar más ADM Cloud, complementarlo o construir una solución propia. Casi todo es de marcar.</p>
+          <p className={s.lead}><strong>Ing. Marvin Fernández:</strong> queremos entender cómo Green Box consigue, atiende y entrega cada proyecto, para recomendar la mejor herramienta: aprovechar más ADM Cloud, complementarlo o construir una solución propia. Casi todo es de marcar.</p>
           <div className={s.meta}><span>{ALL.length} preguntas · {SECTIONS.length} secciones · unos 15 minutos</span><span>Su avance se guarda en este navegador</span></div>
         </>}
       </div>
@@ -100,7 +99,7 @@ export function GreenboxForm() {
 
   if (sent) return (
     <div className={s.page}>{header}
-      <div className={s.done}><h1 className={s.h1}>¡Gracias, {info.nombre.split(" ")[0]}!</h1><p className={s.lead} style={{ margin: "0 auto" }}>Recibimos sus respuestas. Le contactaremos si alguna necesita más detalle.</p></div>
+      <div className={s.done}><h1 className={s.h1}>¡Gracias, Marvin!</h1><p className={s.lead} style={{ margin: "0 auto" }}>Recibimos sus respuestas. Le escribiremos si alguna necesita más detalle.</p></div>
       <footer className={s.foot}>Levantamiento preparado por Grupo ZER para Green Box SRL</footer>
     </div>
   );
@@ -114,19 +113,7 @@ export function GreenboxForm() {
       </div></div>
       <main className={s.main}><div className={s.wrap}>
         <form onSubmit={submit} noValidate>
-          <section className={s.sec}>
-            <h2 className={s.h2}>Quién responde</h2>
-            <p className={s.secD}>Para saber a quién consultar si alguna respuesta necesita más detalle.</p>
-            <div className={`${s.q} ${s.grid2}`}>
-              <div><label className={s.lbl} htmlFor="nombre">Nombre <span className={s.req}>*</span></label>
-                <input id="nombre" className={s.txt} autoComplete="name" value={info.nombre} onChange={(e) => setInfo({ ...info, nombre: e.target.value })} /></div>
-              <div><label className={s.lbl} htmlFor="cargo">Cargo o área</label>
-                <input id="cargo" className={s.txt} autoComplete="organization-title" value={info.cargo} onChange={(e) => setInfo({ ...info, cargo: e.target.value })} /></div>
-              <div><label className={s.lbl} htmlFor="email">Correo</label>
-                <input id="email" type="email" className={s.txt} autoComplete="email" value={info.email} onChange={(e) => setInfo({ ...info, email: e.target.value })} /></div>
-            </div>
-            <input className={s.hp} tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={(e) => setHoney(e.target.value)} />
-          </section>
+          <input className={s.hp} tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={(e) => setHoney(e.target.value)} />
 
           {SECTIONS.map((sec) => (
             <section className={s.sec} key={sec.t}>

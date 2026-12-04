@@ -29,7 +29,7 @@ export interface FormSubmission {
 
 // Respuestas de formularios de clientes (/f/*): legible en el correo + CSV adjunto.
 export async function sendFormEmail(data: FormSubmission) {
-  const toEmails = (process.env.FORMS_TO_EMAILS ?? process.env.CONTACT_TO_EMAILS ?? "")
+  const toEmails = (process.env.FORMS_TO_EMAILS || "support@zergrupo.com")
     .split(",")
     .map((e) => e.trim())
     .filter(Boolean);
