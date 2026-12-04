@@ -48,9 +48,8 @@ cp .env.example .env.local
 
 | Variable | Description | Required |
 |----------|-------------|----------|
-| `RESEND_API_KEY` | Resend API key (starts with `re_`), solo envío | For contact form and /f/* forms |
+| `RESEND_API_KEY` | Resend API key (starts with `re_`), solo envío | For contact form |
 | `EMAIL_FROM` | Remitente; default `Grupo ZER <noreply@send.zergrupo.com>` | No |
-| `FORMS_TO_EMAILS` | Destino de formularios /f/*; default `support@zergrupo.com` | No |
 | `CONTACT_TO_EMAILS` | Comma-separated recipient emails | For contact form |
 | `NEXT_PUBLIC_SITE_URL` | Site base URL (no trailing slash) | For SEO/sitemap |
 

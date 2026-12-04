@@ -1,10 +1,9 @@
 // Envío de correo con Resend (mismo proveedor y dominio verificado que ZER Day: send.zergrupo.com).
-// Variables: RESEND_API_KEY (obligatoria), EMAIL_FROM (opcional), CONTACT_TO_EMAILS, FORMS_TO_EMAILS.
+// Variables: RESEND_API_KEY (obligatoria), EMAIL_FROM (opcional), CONTACT_TO_EMAILS.
 
 const DEFAULT_FROM = "Grupo ZER <noreply@send.zergrupo.com>";
 
-type Attachment = { filename: string; content: string /* base64 */ };
-type Mail = { to: string[]; subject: string; text: string; html: string; replyTo?: string; attachments?: Attachment[] };
+type Mail = { to: string[]; subject: string; text: string; html: string; replyTo?: string };
 
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -28,7 +27,6 @@ async function send(mail: Mail) {
       text: mail.text,
       html: mail.html,
       ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
-      ...(mail.attachments ? { attachments: mail.attachments } : {}),
     }),
   });
   if (!res.ok) {
@@ -60,57 +58,5 @@ export async function sendContactEmail(data: ContactEmail) {
       <hr/>
       <p>${esc(data.message).replace(/\n/g, "<br/>")}</p>
     `,
-  });
-}
-
-export interface FormSubmission {
-  form: string;
-  nombre: string;
-  cargo?: string;
-  email?: string;
-  comentario?: string;
-  respuestas: { id: string; pregunta: string; respuesta: string[] }[];
-}
-
-// Respuestas de formularios de clientes (/f/*): legible en el correo + CSV adjunto.
-export async function sendFormEmail(data: FormSubmission) {
-  const csvCell = (s: string) => `"${s.replace(/"/g, '""')}"`;
-  const rows = data.respuestas.map((r, i) => [String(i + 1), r.id, r.pregunta, r.respuesta.join("; ")]);
-  const csv = "﻿" + [["#", "id", "pregunta", "respuesta"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
-  const who = `${data.nombre}${data.cargo ? ` (${data.cargo})` : ""}`;
-  const slug = data.nombre.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-  await send({
-    to: list(process.env.FORMS_TO_EMAILS, "support@zergrupo.com"),
-    replyTo: data.email || undefined,
-    subject: `[Formulario] ${data.form} — ${who}`,
-    text: [
-      `Formulario: ${data.form}`,
-      `Responde: ${who}`,
-      `Correo: ${data.email || "—"}`,
-      "",
-      ...data.respuestas.map((r, i) => `${i + 1}. ${r.pregunta}\n   ${r.respuesta.join("; ") || "—"}`),
-      "",
-      `Comentarios: ${data.comentario || "—"}`,
-    ].join("\n"),
-    html: `
-      <h2>${esc(data.form)}</h2>
-      <p><strong>Responde:</strong> ${esc(who)}<br/><strong>Correo:</strong> ${esc(data.email || "—")}</p>
-      <table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">
-        ${data.respuestas
-          .map(
-            (r, i) =>
-              `<tr style="border-top:1px solid #ddd"><td valign="top">${i + 1}</td><td valign="top"><strong>${esc(r.pregunta)}</strong><br/>${esc(r.respuesta.join("; ") || "—")}</td></tr>`
-          )
-          .join("")}
-      </table>
-      <p><strong>Comentarios:</strong> ${esc(data.comentario || "—").replace(/\n/g, "<br/>")}</p>
-    `,
-    attachments: [
-      {
-        filename: `${data.form.toLowerCase().replace(/\s+/g, "-")}-${slug || "respuesta"}.csv`,
-        content: Buffer.from(csv, "utf8").toString("base64"),
-      },
-    ],
   });
 }
