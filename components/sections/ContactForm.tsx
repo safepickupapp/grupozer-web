@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
+import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const schema = z.object({
   name: z.string().min(2),
@@ -18,6 +21,7 @@ const schema = z.object({
   subject: z.string().min(1),
   message: z.string().min(10),
   consent: z.literal(true, { error: "Required" }),
+  _honey: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -27,6 +31,13 @@ export function ContactForm() {
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error"
   >("idle");
+  const locale = useLocale();
+  const turnstile = useRef<TurnstileHandle>(null);
+  const mountedAt = useRef(0);
+
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
 
   const {
     register,
@@ -54,13 +65,19 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, _honey: "" }),
+        body: JSON.stringify({
+          ...data,
+          _honey: data._honey ?? "",
+          _elapsed: Date.now() - mountedAt.current,
+          _turnstile: (await turnstile.current?.getToken()) ?? "",
+        }),
       });
       if (!res.ok) throw new Error();
       setStatus("success");
       reset();
     } catch {
       setStatus("error");
+      turnstile.current?.reset();
     }
   };
 
@@ -77,7 +94,7 @@ export function ContactForm() {
       {/* Honeypot — hidden from users */}
       <input
         type="text"
-        {...register("_honey" as keyof FormData)}
+        {...register("_honey")}
         className="hidden"
         tabIndex={-1}
         autoComplete="off"
@@ -122,6 +139,14 @@ export function ContactForm() {
         error={errors.consent?.message}
         {...register("consent")}
       />
+      {TURNSTILE_SITE_KEY && (
+        <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} locale={locale} />
+      )}
+      {status === "error" && (
+        <p role="alert" className="text-sm text-red-500">
+          {t("error")}
+        </p>
+      )}
       <Button
         type="submit"
         variant="primary"

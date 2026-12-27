@@ -100,6 +100,7 @@
     "title": "Conversemos.",
     "body": "Ya sea que busques explorar una alianza, conocer más sobre nuestros productos o contactar a nuestro equipo, estamos a tu disposición. Completa el formulario o escríbenos directamente y te responderemos a la brevedad.",
     "thanks": "¡Gracias! Hemos recibido tu mensaje y te responderemos a la brevedad.",
+    "error": "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a info@zergrupo.com.",
     "f": {
       "name": "Nombre completo",
       "email": "Correo electrónico",

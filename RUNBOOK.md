@@ -52,6 +52,8 @@ cp .env.example .env.local
 | `EMAIL_FROM` | Remitente; default `Grupo ZER <noreply@send.zergrupo.com>` | No |
 | `CONTACT_TO_EMAILS` | Comma-separated recipient emails | For contact form |
 | `NEXT_PUBLIC_SITE_URL` | Site base URL (no trailing slash) | For SEO/sitemap |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (pública; se fija al compilar) | For anti-spam |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key | For anti-spam |
 
 ## Branch Model
 
@@ -150,7 +152,14 @@ styles/
 
 Flow: Client-side validation (react-hook-form + zod) → POST `/api/contact` → server-side zod re-validation → SendGrid email to both founders.
 
-**Spam protection:** Honeypot field only (in-memory rate limiting doesn't work on Vercel serverless). Add `@upstash/ratelimit` if spam becomes an issue.
+**Spam protection** (in this order, `app/api/contact/route.ts` + `lib/antispam.ts`):
+
+1. Honeypot field (`_honey`).
+2. Timing: submissions sent less than 3 s after the form loaded are dropped.
+3. Single-word messages (no whitespace) are dropped.
+4. Cloudflare Turnstile: the form gets a token (invisible unless Cloudflare asks for a check) and the server verifies it. Only active when both Turnstile env vars are set; changing the site key needs a redeploy.
+
+Steps 1–3 answer with a fake success so bots cannot tune against them; each drop is logged as `Contact form: dropped (<reason>)` in the Vercel logs. A failed Turnstile check returns 403 and the form shows an error with the contact email. If Cloudflare cannot be reached, the message is let through.
 
 ## DNS Records
 
